@@ -1,13 +1,15 @@
 """Instagram reels, posts, carousels & photos.
 
 yt-dlp goes first: it downloads public reels/videos **without any login**, which
-is the common case for most users. gallery-dl is the fallback — it's stronger for
-multi-image carousels. Both run logged-out only: Chrome cookies are never sent
+is the common case for most users. Photos and carousels come next: yt-dlp refuses
+to download them, but the public post data it reads already holds the image links.
+gallery-dl is the last resort. All run logged-out only: Chrome cookies are never sent
 to Instagram (an automated logged-in session gets the account logged out).
 """
 import os
 import subprocess
 
+import requests
 import yt_dlp
 
 from .common import (
@@ -15,6 +17,7 @@ from .common import (
     ensure_h264,
     extract_audio,
     reset_dir,
+    safe_name,
 )
 
 
@@ -61,6 +64,58 @@ def _ytdlp(url: str, workdir: str, job: dict, use_cookies: bool, audio: bool) ->
     return files
 
 
+class NoAudioError(RuntimeError):
+    """Audio was requested from a photo-only post."""
+
+
+def _post_media(url: str, workdir: str, job: dict, audio: bool) -> list[str]:
+    """Photo posts and carousels (photos, or photos mixed with videos).
+
+    yt-dlp aborts on the first item without a video, so ask it only for the raw
+    post data: a photo is an item with no `formats`, and its image links sit in
+    `thumbnails`, ordered smallest to largest."""
+    ydl_opts = {
+        "quiet": True,
+        "no_warnings": True,
+        "noprogress": True,
+        "ignore_no_formats_error": True,
+        "http_headers": {"User-Agent": USER_AGENT},
+        "merge_output_format": "mp4",
+        "format_sort": ["vcodec:h264"],
+    }
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        info = ydl.extract_info(url, download=False, process=False)
+    items = list(info["entries"]) if info.get("_type") == "playlist" else [info]
+    if audio and not any(item.get("formats") for item in items):
+        raise NoAudioError("Instagram: this post is photos only, there is no audio in it.")
+
+    title = safe_name(f"Post by {info.get('channel') or 'instagram'}", 70)
+    for n, item in enumerate(items, 1):
+        # Numbered so the carousel keeps its order when files are sorted by name.
+        prefix = f"{n:02d} " if len(items) > 1 else ""
+        stem = os.path.join(workdir, f"{prefix}{title} [{item['id']}]")
+        if item.get("formats"):
+            opts = {**ydl_opts, "outtmpl": stem.replace("%", "%%") + ".%(ext)s"}
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                ydl.process_ie_result(item, download=True)
+        elif not audio:
+            r = requests.get(item["thumbnails"][-1]["url"],
+                             headers={"User-Agent": USER_AGENT}, timeout=60)
+            r.raise_for_status()
+            kind = r.headers.get("content-type", "").split(";")[0]
+            ext = {"image/png": "png", "image/webp": "webp", "image/heic": "heic"}.get(kind, "jpg")
+            with open(f"{stem}.{ext}", "wb") as f:
+                f.write(r.content)
+        job["progress"] = int(n / len(items) * 100)
+
+    job["title"] = title
+    job["uploader"] = info.get("uploader") or info.get("channel")
+    thumbs = items[0].get("thumbnails")
+    job["thumbnail"] = thumbs[-1]["url"] if thumbs else None
+    files = sorted(os.path.join(workdir, f) for f in os.listdir(workdir))
+    return extract_audio(files, job) if audio else files
+
+
 def _gallery_dl(url: str, workdir: str, with_cookies: bool) -> list[str]:
     cmd = ["gallery-dl", "-D", workdir]
     if with_cookies:
@@ -91,7 +146,20 @@ def run(url: str, workdir: str, job: dict, opts: dict) -> list[str]:
         except Exception:
             pass
 
-    # 2) gallery-dl fallback — multi-image carousels, still logged-out.
+    # 2) photos and carousels, from the same public post data.
+    reset_dir(workdir)
+    try:
+        files = _post_media(url, workdir, job, audio)
+        if files:
+            ensure_h264(files, job)
+            job["progress"] = 100
+            return files
+    except NoAudioError:
+        raise
+    except Exception:
+        pass
+
+    # 3) gallery-dl — last resort, still logged-out.
     for with_cookies in INSTAGRAM_COOKIE_MODES:
         reset_dir(workdir)
         files = _gallery_dl(url, workdir, with_cookies)

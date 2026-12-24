@@ -42,7 +42,7 @@ your folder. No accounts, no ads, runs entirely on your machine.
 | Source | What it grabs | Engine |
 |--------|---------------|--------|
 | **Video** | YouTube, TikTok, X/Twitter, Vimeo, Reddit, Facebook, Twitch, Instagram **Reels**, and [1000+ other sites](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md) | [yt-dlp](https://github.com/yt-dlp/yt-dlp) |
-| **Instagram** | Reels, posts, carousels, photos | [yt-dlp](https://github.com/yt-dlp/yt-dlp) (public reels/videos, no login) → [gallery-dl](https://github.com/mikf/gallery-dl) fallback |
+| **Instagram** | Reels, posts, carousels, photos | [yt-dlp](https://github.com/yt-dlp/yt-dlp) (public posts, no login) → [gallery-dl](https://github.com/mikf/gallery-dl) fallback |
 | **Threads** | Post videos and images | post's embedded media JSON (cookies from Chrome) |
 | **Telegram** | Media from **public** channel posts (video + photos) | built-in `t.me` embed scraper |
 | **File** | Any direct file URL — `.mp4`, `.pdf`, `.zip`, `.jpg`, … | streamed HTTP download |
@@ -63,7 +63,7 @@ your folder. No accounts, no ads, runs entirely on your machine.
 ```
                 ┌──────────────┐
   paste URL ──▶ │  detect()    │ ──▶ threads   → post JSON (Chrome cookies)
-                │  by hostname │ ──▶ instagram → gallery-dl
+                │  by hostname │ ──▶ instagram → yt-dlp
                 │  + extension │ ──▶ telegram  → t.me embed scraper
                 └──────────────┘ ──▶ file      → HTTP stream
                                  └─▶ video     → yt-dlp (1000+ sites)
@@ -177,8 +177,8 @@ requires being signed in.
 
 - **Instagram is always read without your account.** Cookies are never sent
   there: automated requests on a signed-in session can get the account logged
-  out or restricted. Public reels and videos work. Private posts do not, and
-  some photo carousels may fail.
+  out or restricted. Public reels, photos and carousels work. Private posts
+  do not.
 - If your session lives in a **non-default Chrome profile**, point
   `TET_CHROME_PROFILE` at it (e.g. `"Profile 1"`).
 - **Threads** reads the post's embedded media JSON; being logged into Threads in
@@ -189,7 +189,7 @@ requires being signed in.
 
 | Symptom | Fix |
 |---------|-----|
-| Instagram private/carousel fails | Expected: The TET does not use your Instagram account. Private posts and some photo carousels are not available |
+| Instagram private post fails | Expected: The TET does not use your Instagram account. Private posts are not available |
 | Threads → "No media found" | The post may be private, or you're not logged into Threads in Chrome |
 | `ffmpeg not found` | `brew install ffmpeg` |
 | Video download fails, YouTube says `403 Forbidden` | yt-dlp is out of date: `venv/bin/pip install -U "yt-dlp[default]"`, then restart the app. To keep it current, see [Automatic updates](#automatic-updates-of-yt-dlp) |
@@ -232,7 +232,7 @@ Telegram**, this is for you.
 ## FAQ
 
 **How do I download an Instagram reel without logging in?**
-Paste the link and press EXTRACT. Public reels and videos need no login. Private posts are not supported, and some photo carousels may fail, because The TET never uses your Instagram account.
+Paste the link and press EXTRACT. Public reels, photos and carousels need no login. Private posts are not supported, because The TET never uses your Instagram account.
 
 **Can it download Telegram videos?**
 Yes, from posts in public channels. Private channels are not supported.
