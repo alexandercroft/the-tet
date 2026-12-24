@@ -224,6 +224,7 @@ platforms you download from. The author is not responsible for misuse.
 
 ## More tools by the author
 
+- [Telegram media bot](https://github.com/alexandercroft/telegram-media-bot) — your own bot: a link in, a file or a transcript out
 - [SCRIBE](https://github.com/alexandercroft/scribe) — turns audio and video into text locally on a Mac
 - [FFMPEG Converter](https://github.com/alexandercroft/ffmpeg-converter) — converts media to MOV, MP3 or WAV
 - [SCOUT](https://github.com/alexandercroft/scout) — collects a competitor's public content and builds a dossier

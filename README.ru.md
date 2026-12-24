@@ -86,6 +86,7 @@ python cli.py "<ссылка>" -o ~/Movies                 # другая пап
 
 ## Другие инструменты автора
 
+- [Свой Telegram-бот](https://github.com/alexandercroft/telegram-media-bot/blob/main/README.ru.md) — присылаешь ссылку, получаешь файл или текст
 - [SCRIBE](https://github.com/alexandercroft/scribe/blob/main/README.ru.md) — переводит аудио и видео в текст прямо на Mac
 - [FFMPEG Converter](https://github.com/alexandercroft/ffmpeg-converter/blob/main/README.ru.md) — конвертирует медиа в MOV, MP3 или WAV
 - [SCOUT](https://github.com/alexandercroft/scout/blob/main/README.ru.md) — собирает публичный контент конкурента и делает досье
