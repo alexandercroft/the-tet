@@ -2,6 +2,8 @@
 
 # The TET
 
+**English** · [Русский](README.ru.md)
+
 **A self-hosted, universal media extractor with a light tactical-HUD interface.**
 
 Paste a link — YouTube, Instagram, Threads, a public Telegram post, or a direct
@@ -201,10 +203,37 @@ saving straight to a folder. If you're looking for a **self-hosted media /
 video / reels downloader** for **YouTube, TikTok, Instagram, Threads or
 Telegram**, this is for you.
 
+## FAQ
+
+**How do I download an Instagram reel without logging in?**
+Paste the link and press EXTRACT. Public reels and videos need no login. Private posts and photo carousels do.
+
+**Can it download Telegram videos?**
+Yes, from posts in public channels. Private channels are not supported.
+
+**Can I get only the audio from a YouTube video?**
+Yes: `python cli.py "<url>" --audio` saves an MP3.
+
+**Are my links sent to a server?**
+There is no server of ours. The app runs on your Mac and contacts the sites you download from.
+
 ## Disclaimer
 
 For personal use only. Respect copyright and the terms of service of the
 platforms you download from. The author is not responsible for misuse.
+
+## More tools by the author
+
+- [SCRIBE](https://github.com/alexandercroft/scribe) — turns audio and video into text locally on a Mac
+- [FFMPEG Converter](https://github.com/alexandercroft/ffmpeg-converter) — converts media to MOV, MP3 or WAV
+- [SCOUT](https://github.com/alexandercroft/scout) — collects a competitor's public content and builds a dossier
+- [AI video editing](https://github.com/alexandercroft/ai-video-editing) — how to edit video with Claude Code or Codex
+
+## Author
+
+**Alexander Croft (Александр Крофт)** — blogger and teacher: Reels, personal brand and AI for content.
+
+[alexandercroft.com](https://alexandercroft.com) · [YouTube](https://www.youtube.com/channel/UCBrvDDFaPYonf-a8apTNDpA) · [Telegram](https://t.me/alexandercroft1) · [Instagram](https://instagram.com/alexandercroft)
 
 ## License
 
