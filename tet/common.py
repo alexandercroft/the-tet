@@ -4,6 +4,23 @@ import re
 import shutil
 import subprocess
 
+
+def _ensure_media_tools_on_path() -> None:
+    """launchd starts LaunchAgents with a minimal PATH (/usr/bin:/bin:/usr/sbin:/sbin)
+    that omits Homebrew, so yt-dlp can't find ffmpeg to merge the separate video/audio
+    tracks YouTube serves and aborts ("ffmpeg is not installed"). Interactive/GUI runs
+    inherit the full shell PATH and work. Prepend the standard Homebrew bin dirs (only
+    if present) so ffmpeg/ffprobe resolve no matter how the process was launched."""
+    parts = os.environ.get("PATH", "").split(os.pathsep)
+    missing = [p for p in ("/opt/homebrew/bin", "/usr/local/bin")
+               if os.path.isdir(p) and p not in parts]
+    if missing:
+        os.environ["PATH"] = os.pathsep.join(missing + parts)
+
+
+_ensure_media_tools_on_path()
+
+
 USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
@@ -88,6 +105,32 @@ def ensure_h264(files: list[str], job: dict) -> None:
             os.replace(tmp, path)  # keep the original filename
         elif os.path.exists(tmp):
             os.remove(tmp)
+
+
+def extract_audio(files: list[str], job: dict) -> list[str]:
+    """--audio for engines that can only fetch the whole video (gallery-dl, direct
+    CDN links): replace each video with its soundtrack as mp3, encoded like yt-dlp's
+    FFmpegExtractAudio (libmp3lame at ffmpeg defaults). Photos pass through as-is;
+    a video ffmpeg can't extract from (no audio track) is kept rather than lost."""
+    out = []
+    for path in files:
+        if not path.lower().endswith((".mp4", ".mov", ".mkv", ".webm")):
+            out.append(path)
+            continue
+        job["progress"] = None  # indeterminate: extracting audio
+        mp3 = os.path.splitext(path)[0] + ".mp3"
+        r = subprocess.run(
+            ["ffmpeg", "-y", "-i", path, "-vn", "-c:a", "libmp3lame", mp3],
+            capture_output=True, text=True,
+        )
+        if r.returncode == 0 and os.path.exists(mp3) and os.path.getsize(mp3) > 0:
+            os.remove(path)
+            out.append(mp3)
+        else:
+            if os.path.exists(mp3):
+                os.remove(mp3)
+            out.append(path)
+    return out
 
 
 def move_to_output(workdir: str, output_dir: str = OUTPUT_DIR) -> list[str]:

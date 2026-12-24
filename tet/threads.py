@@ -22,7 +22,7 @@ from html.parser import HTMLParser
 import browser_cookie3
 import requests
 
-from .common import USER_AGENT, safe_name
+from .common import USER_AGENT, extract_audio, safe_name
 
 
 def _author(url: str) -> str:
@@ -106,7 +106,12 @@ def _walk(obj):
 
 
 def _find_post(page: str, shortcode: str | None) -> dict | None:
-    """The exact post node: matched by shortcode, else the first thread post."""
+    """The exact post node: matched by shortcode, else the first thread post.
+
+    Older markup nests posts under thread_items[].post; newer markup (seen
+    10.2026) drops thread_items and keeps the post as a bare node with its code.
+    Accept either — any node whose code matches and that carries media fields.
+    """
     first = None
     for blob in _json_blobs(page):
         for node in _walk(blob):
@@ -118,7 +123,14 @@ def _find_post(page: str, shortcode: str | None) -> dict | None:
                     first = post
                 if shortcode and post.get("code") == shortcode:
                     return post
-    return first
+            if (shortcode and node.get("code") == shortcode
+                    and ("image_versions2" in node or "carousel_media" in node
+                         or "text_post_app_info" in node)):
+                return node
+    # A known shortcode that isn't on the page means Threads served something
+    # else (deleted post -> redirect to the profile / ?error=invalid_post).
+    # Never hand back a neighbouring post's media in that case.
+    return None if shortcode else first
 
 
 def _pick_image(node: dict) -> str | None:
@@ -176,8 +188,16 @@ def _download(session: requests.Session, media: list, workdir: str, author: str,
     paths = []
     try:
         for i, (url, ext) in enumerate(media, 1):
-            r = session.get(url, timeout=30, headers={"Referer": "https://www.threads.com/"})
-            r.raise_for_status()
+            # The fbcdn edge sometimes stalls on a read; one stall used to sink
+            # the whole post. Retry a couple of times before giving up.
+            for attempt in range(3):
+                try:
+                    r = session.get(url, timeout=60, headers={"Referer": "https://www.threads.com/"})
+                    r.raise_for_status()
+                    break
+                except requests.RequestException:
+                    if attempt == 2:
+                        raise
             name = safe_name(f"{author}_threads_{i}") + f".{ext}"
             path = os.path.join(workdir, name)
             with open(path, "wb") as f:
@@ -219,8 +239,17 @@ def run(url: str, workdir: str, job: dict, opts: dict) -> list[str]:
     # deterministic: media bound to the post's pk
     media = []
     try:
-        page = session.get(url, timeout=30).text
-        post = _find_post(page, shortcode)
+        resp = session.get(url, timeout=30)
+        page = resp.text
+        # /share/<id>/ links carry no author or shortcode — the redirect target does.
+        if not shortcode:
+            shortcode = _shortcode(resp.url)
+            if author == "threads":
+                author = _author(resp.url)
+                job["uploader"] = f"@{author}"
+        # A /share/ link that lands on a profile instead of /post/ is a deleted or
+        # hidden post: the page's first post belongs to someone else's media.
+        post = None if (not shortcode and "/share/" in url) else _find_post(page, shortcode)
         if post:
             media = _post_media(post)
     except Exception as e:
@@ -241,5 +270,7 @@ def run(url: str, workdir: str, job: dict, opts: dict) -> list[str]:
     if not paths:
         raise RuntimeError("No media found on this Threads post")
 
+    if opts.get("format") == "audio":
+        paths = extract_audio(paths, job)
     job["thumbnail"] = None
     return paths
