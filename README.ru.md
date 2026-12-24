@@ -104,6 +104,7 @@ venv/bin/python update_engine.py                # проверить и обно
 
 ## Другие инструменты автора
 
+- [WASH](https://github.com/alexandercroft/wash/blob/main/README.ru.md) — убирает координаты, метаданные и C2PA из фото и видео на твоём Mac
 - [Свой Telegram-бот](https://github.com/alexandercroft/telegram-media-bot/blob/main/README.ru.md) — присылаешь ссылку, получаешь файл или текст
 - [SCRIBE](https://github.com/alexandercroft/scribe/blob/main/README.ru.md) — переводит аудио и видео в текст прямо на Mac
 - [FFMPEG Converter](https://github.com/alexandercroft/ffmpeg-converter/blob/main/README.ru.md) — конвертирует медиа в MOV, MP3 или WAV
