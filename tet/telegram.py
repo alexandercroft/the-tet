@@ -4,7 +4,7 @@ import re
 
 import requests
 
-from .common import USER_AGENT, safe_name
+from .common import USER_AGENT, extract_audio, safe_name
 
 
 def _media_urls(html: str) -> list[tuple[str, str]]:
@@ -40,4 +40,6 @@ def run(url: str, workdir: str, job: dict, opts: dict) -> list[str]:
                     f.write(chunk)
         paths.append(path)
         job["progress"] = int((i + 1) / len(media) * 100)
+    if opts.get("format") == "audio":
+        paths = extract_audio(paths, job)
     return paths

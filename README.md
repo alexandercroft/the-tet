@@ -34,8 +34,8 @@ your folder. No accounts, no ads, runs entirely on your machine.
   stripes light up as the download is written.
 - **Reveal in Finder** — jump straight to the downloaded file.
 - **Clean, dependency-light UI** — vanilla HTML/CSS/JS, no build step.
-- **Uses your browser session** — reads cookies from Chrome so logged-in /
-  private content works.
+- **Uses your browser session** — reads cookies from Chrome for content
+  that needs a login. Never for Instagram.
 
 ## Supported sources
 
@@ -150,10 +150,10 @@ TET_OUTPUT="$HOME/Movies/TET" TET_CHROME_PROFILE="Default" ./run.sh
 The TET reads cookies from your local **Chrome** so it can fetch content that
 requires being signed in.
 
-- **Instagram public reels/videos work without any login** (handled by yt-dlp).
-  Login is only needed for **private posts** and for the **gallery-dl fallback**
-  (multi-image carousels / photo posts). To enable it, sign into Instagram in
-  Chrome.
+- **Instagram is always read without your account.** Cookies are never sent
+  there: automated requests on a signed-in session can get the account logged
+  out or restricted. Public reels and videos work. Private posts do not, and
+  some photo carousels may fail.
 - If your session lives in a **non-default Chrome profile**, point
   `TET_CHROME_PROFILE` at it (e.g. `"Profile 1"`).
 - **Threads** reads the post's embedded media JSON; being logged into Threads in
@@ -164,7 +164,7 @@ requires being signed in.
 
 | Symptom | Fix |
 |---------|-----|
-| Instagram private/carousel fails | Public reels/videos need no login; for private posts or photo carousels, log into Instagram in Chrome (set `TET_CHROME_PROFILE` if needed) |
+| Instagram private/carousel fails | Expected: The TET does not use your Instagram account. Private posts and some photo carousels are not available |
 | Threads → "No media found" | The post may be private, or you're not logged into Threads in Chrome |
 | `ffmpeg not found` | `brew install ffmpeg` |
 | Video download fails | Update yt-dlp: `pip install -U yt-dlp` |
@@ -206,7 +206,7 @@ Telegram**, this is for you.
 ## FAQ
 
 **How do I download an Instagram reel without logging in?**
-Paste the link and press EXTRACT. Public reels and videos need no login. Private posts and photo carousels do.
+Paste the link and press EXTRACT. Public reels and videos need no login. Private posts are not supported, and some photo carousels may fail, because The TET never uses your Instagram account.
 
 **Can it download Telegram videos?**
 Yes, from posts in public channels. Private channels are not supported.

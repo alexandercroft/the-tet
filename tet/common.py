@@ -29,8 +29,8 @@ USER_AGENT = (
 OUTPUT_DIR = os.path.expanduser(os.environ.get("TET_OUTPUT", "~/Downloads"))
 
 # Optional Chrome profile for cookie extraction (e.g. "Default", "Profile 1").
-# Instagram needs an active login; if your session lives in a non-default
-# profile, set TET_CHROME_PROFILE to point cookie extraction at it.
+# If your session lives in a non-default profile, set TET_CHROME_PROFILE to
+# point cookie extraction at it. Never used for Instagram.
 CHROME_PROFILE = os.environ.get("TET_CHROME_PROFILE") or None
 
 
