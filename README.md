@@ -145,6 +145,31 @@ All settings are environment variables:
 TET_OUTPUT="$HOME/Movies/TET" TET_CHROME_PROFILE="Default" ./run.sh
 ```
 
+## Automatic updates of yt-dlp
+
+Sites change often, and an outdated yt-dlp stops downloading from them. On a Mac
+you can turn on a daily check:
+
+```bash
+venv/bin/python update_engine.py --schedule     # every day at 06:45
+venv/bin/python update_engine.py --unschedule   # turn it off
+venv/bin/python update_engine.py                # check and update right now
+```
+
+- Every check downloads up to about 80 MB from YouTube (more when there is a new
+  version to test), because an outdated yt-dlp often fails only after the first
+  10–30 MB.
+- A new version is tested in a temporary folder first. If it does not work, the
+  current one stays.
+- New versions are installed two days after release, or at once if the current one
+  no longer works.
+- If a download is running, the update waits until the next day.
+- You get a notification after an update. Restart The TET if it is open.
+
+The log is in `~/Library/Logs/the-tet-update.log`. Keep the `the-tet` folder outside
+Documents, Desktop and Downloads: macOS may block background access to them. If you
+move the folder, run `--schedule` again.
+
 ## Cookies & logins
 
 The TET reads cookies from your local **Chrome** so it can fetch content that
@@ -167,7 +192,7 @@ requires being signed in.
 | Instagram private/carousel fails | Expected: The TET does not use your Instagram account. Private posts and some photo carousels are not available |
 | Threads → "No media found" | The post may be private, or you're not logged into Threads in Chrome |
 | `ffmpeg not found` | `brew install ffmpeg` |
-| Video download fails, YouTube says `403 Forbidden` | yt-dlp is out of date: `venv/bin/pip install -U "yt-dlp[default]"`, then restart the app |
+| Video download fails, YouTube says `403 Forbidden` | yt-dlp is out of date: `venv/bin/pip install -U "yt-dlp[default]"`, then restart the app. To keep it current, see [Automatic updates](#automatic-updates-of-yt-dlp) |
 | Wrong cookies used | Set `TET_CHROME_PROFILE` to the profile where you're logged in |
 
 ## Project structure
@@ -185,6 +210,7 @@ the-tet/
 │   ├── file.py         # direct HTTP download
 │   └── logo.py         # inline logo (data URI)
 ├── templates/index.html
+├── update_engine.py    # daily yt-dlp update (optional)
 ├── requirements.txt
 └── run.sh
 ```
