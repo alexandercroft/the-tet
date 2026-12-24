@@ -167,7 +167,7 @@ requires being signed in.
 | Instagram private/carousel fails | Expected: The TET does not use your Instagram account. Private posts and some photo carousels are not available |
 | Threads → "No media found" | The post may be private, or you're not logged into Threads in Chrome |
 | `ffmpeg not found` | `brew install ffmpeg` |
-| Video download fails | Update yt-dlp: `pip install -U yt-dlp` |
+| Video download fails, YouTube says `403 Forbidden` | yt-dlp is out of date: `venv/bin/pip install -U "yt-dlp[default]"`, then restart the app |
 | Wrong cookies used | Set `TET_CHROME_PROFILE` to the profile where you're logged in |
 
 ## Project structure

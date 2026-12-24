@@ -64,7 +64,7 @@ python cli.py "<ссылка>" -o ~/Movies                 # другая пап
 | Не скачивается закрытый пост или карусель Instagram | Так и задумано: программа не использует твой аккаунт Instagram. Закрытые посты и часть каруселей недоступны |
 | Threads пишет «No media found» | Пост закрыт, или в Chrome нет входа в Threads |
 | `ffmpeg not found` | `brew install ffmpeg` |
-| Не скачивается видео | В окружении программы: `pip install -U yt-dlp` |
+| Не скачивается видео, YouTube отвечает `403 Forbidden` | Устарел yt-dlp: `venv/bin/pip install -U "yt-dlp[default]"`, затем перезапусти программу |
 
 ## Частые вопросы
 
