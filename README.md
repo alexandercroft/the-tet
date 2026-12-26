@@ -182,7 +182,9 @@ requires being signed in.
 - If your session lives in a **non-default Chrome profile**, point
   `TET_CHROME_PROFILE` at it (e.g. `"Profile 1"`).
 - **Threads** reads the post's embedded media JSON; being logged into Threads in
-  Chrome helps with private or restricted posts.
+  Chrome helps with private or restricted posts. Videos come in the largest size
+  Threads has, up to 1080p. A reply without media gives the media of the post it
+  answers. To cap the size of a Threads video, set `TET_MAX_BYTES`.
 - **Telegram** works only for **public** channels/posts (the `t.me` web preview).
 
 ## Troubleshooting
